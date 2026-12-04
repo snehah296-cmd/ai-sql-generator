@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI SQL Generator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <nav class="sidebar">
+    <div class="brand">AI SQL<br><span>Generator</span></div>
+    <a href="#dashboard" data-page="dashboard">Dashboard</a>
+    <a href="#ask" data-page="ask">Ask AI</a>
+    <a href="#records" data-page="records">Data Explorer</a>
+    <a href="#history" data-page="history">History &amp; Analytics</a>
+    <a href="#schema" data-page="schema">Database Schema</a>
+    <div class="spacer"></div>
+    <button id="themeBtn" class="nav-btn">Dark mode</button>
+  </nav>
+
+  <div class="content">
+
+    <!-- ===== Dashboard ===== -->
+    <section id="page-dashboard" class="page hidden">
+      <h1>Dashboard</h1>
+      <p class="sub">Live business overview from your MySQL database.</p>
+      <div id="dashError" class="msg error hidden"></div>
+
+      <div class="kpis">
+        <div class="kpi"><span>Customers</span><b id="kpiCustomers">-</b></div>
+        <div class="kpi"><span>Orders</span><b id="kpiOrders">-</b></div>
+        <div class="kpi"><span>Products</span><b id="kpiProducts">-</b></div>
+        <div class="kpi"><span>Employees</span><b id="kpiEmployees">-</b></div>
+        <div class="kpi"><span>Revenue</span><b id="kpiRevenue">-</b></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card span2"><h2>Monthly revenue</h2><div class="chart-box"><canvas id="chMonthly"></canvas></div></div>
+        <div class="card"><h2>Sales by category</h2><div class="chart-box"><canvas id="chCategory"></canvas></div></div>
+        <div class="card"><h2>Order status</h2><div class="chart-box"><canvas id="chStatus"></canvas></div></div>
+        <div class="card"><h2>Top 5 customers</h2><div class="chart-box"><canvas id="chTopCust"></canvas></div></div>
+        <div class="card"><h2>Payment methods</h2><div class="chart-box"><canvas id="chPay"></canvas></div></div>
+        <div class="card span2"><h2>Average salary by department</h2><div class="chart-box"><canvas id="chSalary"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ===== Ask AI ===== -->
+    <section id="page-ask" class="page hidden">
+      <h1>Ask AI</h1>
+      <p class="sub">Ask a question in plain English. The AI writes the SQL, the system checks it, runs it and explains it.</p>
+
+      <div class="card">
+        <label for="question">Your question</label>
+        <textarea id="question" rows="3" placeholder="e.g. Top 5 customers by total spending"></textarea>
+
+        <div class="tools">
+          <button id="micBtn" class="small mic" type="button">Speak</button>
+          <label class="follow"><input type="checkbox" id="followUp"> Follow-up (build on my previous question)</label>
+        </div>
+
+        <div class="examples">
+          <span>Try:</span>
+          <button class="chip">Top 5 customers by total spending</button>
+          <button class="chip">Which product category has the highest sales?</button>
+          <button class="chip">Monthly number of orders in 2025</button>
+          <button class="chip">Which payment method is used the most?</button>
+          <button class="chip">Average salary of each department</button>
+          <button class="chip">How many orders are pending?</button>
+        </div>
+
+        <button id="askBtn" class="primary">Generate SQL and run</button>
+        <span class="hint">Ctrl + Enter also works</span>
+      </div>
+
+      <div id="status"></div>
+
+      <div id="output" class="hidden">
+        <div class="card">
+          <div class="card-head"><h2>Generated SQL</h2><button id="copyBtn" class="small">Copy</button></div>
+          <pre id="sqlBox"></pre>
+          <h3>Explanation</h3>
+          <p id="explanation"></p>
+          <div id="badges"></div>
+        </div>
+
+        <div class="card hidden" id="chartCard">
+          <div class="card-head">
+            <h2>Chart</h2>
+            <select id="chartType">
+              <option value="bar">Bar</option>
+              <option value="pie">Pie</option>
+              <option value="line">Line</option>
+            </select>
+          </div>
+          <div class="chart-box"><canvas id="chartCanvas"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Results</h2><button id="csvBtn" class="small">Download CSV</button></div>
+          <div class="table-wrap"><table id="resultTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Data Explorer ===== -->
+    <section id="page-records" class="page hidden">
+      <h1>Data Explorer</h1>
+      <p class="sub">Browse the live MySQL tables. Search, sort and page through the records.</p>
+      <div class="card">
+        <div id="tableTabs" class="tabs"></div>
+        <div class="bar">
+          <input id="recSearch" type="search" placeholder="Search in this table...">
+          <select id="recSize">
+            <option value="10">10 rows</option>
+            <option value="15" selected>15 rows</option>
+            <option value="25">25 rows</option>
+            <option value="50">50 rows</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table id="recTable"></table></div>
+        <div class="pager">
+          <span id="recInfo"></span>
+          <div><button id="recPrev" class="small">Previous</button> <button id="recNext" class="small">Next</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== History & Analytics ===== -->
+    <section id="page-history" class="page hidden">
+      <h1>History &amp; Analytics</h1>
+      <p class="sub">Every question asked, with its generated SQL and outcome.</p>
+
+      <div class="kpis">
+        <div class="kpi"><span>Total questions</span><b id="stTotal">-</b></div>
+        <div class="kpi"><span>Successful</span><b id="stOk">-</b></div>
+        <div class="kpi"><span>Failed or blocked</span><b id="stFail">-</b></div>
+        <div class="kpi"><span>Success rate</span><b id="stRate">-</b></div>
+      </div>
+
+      <div class="card"><h2>Questions per day (last 7 days)</h2><div class="chart-box"><canvas id="chDaily"></canvas></div></div>
+
+      <div class="card">
+        <div class="card-head"><h2>Question log</h2><button id="clearBtn" class="small">Clear history</button></div>
+        <div class="table-wrap"><table id="historyTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ===== Schema ===== -->
+    <section id="page-schema" class="page hidden">
+      <h1>Database Schema</h1>
+      <p class="sub">Tables and columns read automatically from MySQL. This is what the AI sees.</p>
+      <div id="schemaGrid" class="schema-grid"></div>
+    </section>
+
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

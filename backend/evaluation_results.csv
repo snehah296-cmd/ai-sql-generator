@@ -1,0 +1,31 @@
+level,question,generated_sql,result
+easy,How many employees are there?,SELECT COUNT(*) FROM employees LIMIT 100;,PASS
+easy,Show all department names,SELECT dept_name FROM departments LIMIT 100;,PASS
+easy,List names of employees from Ludhiana,SELECT name FROM employees WHERE city = 'Ludhiana' LIMIT 100;,PASS
+easy,Show employees with salary above 50000,"SELECT emp_id, name, dept_id, salary, hire_date, city FROM employees WHERE salary > 50000 LIMIT 100;",PASS
+easy,Which employee has the highest salary?,SELECT name FROM employees ORDER BY salary DESC LIMIT 1;,PASS
+easy,What is the average salary of all employees?,SELECT AVG(salary) FROM employees;,PASS
+easy,Show all customers from Delhi,"SELECT customer_id, name, city, email FROM customers WHERE city = 'Delhi' LIMIT 100;",PASS
+easy,How many orders are delivered?,SELECT COUNT(*) FROM orders WHERE status = 'delivered';,PASS
+easy,What is the total amount of all orders?,SELECT SUM(amount) AS total_amount FROM orders;,PASS
+easy,Show the email of Royal Mart,SELECT email FROM customers WHERE name = 'Royal Mart' LIMIT 100;,PASS
+easy,List employees hired after 2021-01-01,"SELECT emp_id, name, dept_id, salary, hire_date, city FROM employees WHERE hire_date > '2021-01-01' LIMIT 100;",PASS
+easy,How many customers are from Ludhiana?,SELECT COUNT(*) AS customer_count FROM customers WHERE city = 'Ludhiana';,PASS
+medium,Average salary of each department,"SELECT d.dept_name, AVG(e.salary) AS average_salary FROM departments d LEFT JOIN employees e ON d.dept_id = e.dept_id GROUP BY d.dept_id, d.dept_name LIMIT 100;",PASS
+medium,Number of employees in each city,"SELECT city, COUNT(*) AS employee_count FROM employees GROUP BY city LIMIT 100;",PASS
+medium,Count of orders by status,"SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status LIMIT 100;",PASS
+medium,Total order amount per customer,"SELECT c.customer_id, c.name, SUM(o.amount) AS total_amount FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name LIMIT 100;",PASS
+medium,Show employee names with their department names,"SELECT e.name, d.dept_name FROM employees e JOIN departments d ON e.dept_id = d.dept_id LIMIT 100;",PASS
+medium,Total salary paid by each department,"SELECT d.dept_name, SUM(e.salary) AS total_salary FROM departments d JOIN employees e ON d.dept_id = e.dept_id GROUP BY d.dept_id, d.dept_name LIMIT 100;",PASS
+medium,Show order ids placed in March 2024,SELECT order_id FROM orders WHERE order_date >= '2024-03-01' AND order_date <= '2024-03-31' LIMIT 100;,PASS
+medium,What is the average amount of delivered orders?,SELECT AVG(amount) FROM orders WHERE status = 'delivered' LIMIT 100;,PASS
+medium,Which employees work in the IT department?,"SELECT e.emp_id, e.name, e.salary, e.hire_date, e.city FROM employees e JOIN departments d ON e.dept_id = d.dept_id WHERE d.dept_name = 'IT' LIMIT 100;",PASS
+medium,Show the employee with the earliest hire date,"SELECT emp_id, name, dept_id, salary, hire_date, city FROM employees ORDER BY hire_date ASC LIMIT 1;",PASS
+hard,Which customers have placed delivered orders above 20000?,"SELECT DISTINCT c.customer_id, c.name, c.city, c.email FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND o.amount > 20000 LIMIT 100;",PASS
+hard,Show the name and amount of cancelled orders with the customer name,"SELECT c.name AS customer_name, o.amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.status = 'cancelled' LIMIT 100;",PASS
+hard,Which customer has spent the most on delivered orders?,"SELECT c.customer_id, c.name, SUM(o.amount) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.status = 'delivered' GROUP BY c.customer_id, c.name ORDER BY total_spent DESC LIMIT 100;",FAIL
+hard,Show the top 3 highest paid employees with their department names,"SELECT e.name, d.dept_name, e.salary FROM employees e JOIN departments d ON e.dept_id = d.dept_id ORDER BY e.salary DESC LIMIT 3;",PASS
+hard,Which department has the highest average salary?,"SELECT d.dept_name FROM employees e JOIN departments d ON e.dept_id = d.dept_id GROUP BY d.dept_id, d.dept_name ORDER BY AVG(e.salary) DESC LIMIT 1;",PASS
+hard,List customers who have not placed any orders,"SELECT customer_id, name, city, email FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM orders) LIMIT 100;",PASS
+hard,Show employees earning more than the average salary,"SELECT emp_id, name, dept_id, salary, hire_date, city FROM employees WHERE salary > (SELECT AVG(salary) FROM employees) LIMIT 100;",PASS
+hard,What is the total amount of orders from customers in Delhi?,SELECT SUM(t1.amount) FROM orders AS t1 JOIN customers AS t2 ON t1.customer_id = t2.customer_id WHERE t2.city = 'Delhi';,PASS
